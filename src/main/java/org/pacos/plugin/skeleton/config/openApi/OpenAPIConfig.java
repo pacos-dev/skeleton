@@ -9,6 +9,7 @@ import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
 import io.swagger.v3.oas.models.servers.Server;
 import org.springdoc.core.models.GroupedOpenApi;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Primary;
@@ -27,7 +28,7 @@ import static org.pacos.plugin.skeleton.backend.api.ApiConst.PLUGIN_NAME;
 public class OpenAPIConfig {
 
     @Bean
-    @Primary
+    @ConditionalOnMissingBean(OpenAPI.class)
     public OpenAPI skeletonOpenAPI() {
         Server server = new Server();
         server.setUrl("/");

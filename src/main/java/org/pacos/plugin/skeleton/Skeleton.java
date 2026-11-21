@@ -20,7 +20,6 @@ import com.vaadin.flow.theme.Theme;
 @SpringBootApplication(scanBasePackages = {"org.pacos.core.config", "org.pacos.plugin.*.config"})
 @EnableVaadin(value = {"org.pacos.core", "org.pacos.base", "org.pacos.plugin.*"})
 @EnableAsync
-@Theme(value = "desktop")
 @NpmPackage(value = "line-awesome", version = "1.3.0")
 @Push
 public class Skeleton implements AppShellConfigurator {

@@ -57,6 +57,7 @@ public class SkeletonDataSourceConfig {
         dataSource.setIdleTimeout(600000);
         dataSource.setMaxLifetime(1800000);
         dataSource.setConnectionTimeout(30000);
+        dataSource.setAutoCommit(false);
         return dataSource;
     }
 
@@ -102,6 +103,9 @@ public class SkeletonDataSourceConfig {
             @Qualifier("skeletonEntityManagerFactory") EntityManagerFactory entityManagerFactory) {
         JpaTransactionManager transactionManager = new JpaTransactionManager();
         transactionManager.setEntityManagerFactory(entityManagerFactory);
+        transactionManager.setDefaultTimeout(30); // max transaction time
+        transactionManager.setRollbackOnCommitFailure(true);
         return transactionManager;
     }
+
 }
