@@ -3,7 +3,7 @@ target/
 !**/src/main/**/target/
 !**/src/test/**/target/
 frontend/
-src/main/bundles/prod.bundle
+src/main/bundles/
 package-lock.json
 
 ### IntelliJ IDEA ###
