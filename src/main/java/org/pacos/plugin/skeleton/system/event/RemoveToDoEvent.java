@@ -20,7 +20,8 @@ public final class RemoveToDoEvent {
 
             ConfirmationWindowConfig confirmationWindow =
                     new ConfirmationWindowConfig(() -> onConfirm(toDoSystem, dto));
-
+            confirmationWindow.setWarning(true);
+            confirmationWindow.getWindowState().withHeight(220);
             confirmationWindow.setContent(VerticalLayoutUtils.defaults(
                     new Span("Are you sure you want to remove this TODO item?")
             ));

@@ -1,6 +1,7 @@
 package org.pacos.plugin.skeleton.backend.api;
 
 import io.swagger.v3.oas.annotations.Operation;
+import org.pacos.base.api.RequiresApiPermission;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,6 +20,7 @@ import static org.pacos.plugin.skeleton.backend.api.ApiConst.ALIVE_PATH;
 public class HealthCheckApiController {
 
     @Operation(operationId = "isAlive", description = "Return true if alive")
+    @RequiresApiPermission("skeleton.api.alive")
     @GetMapping
     public ResponseEntity<Boolean> isAlive() {
         return ResponseEntity.ok(true);

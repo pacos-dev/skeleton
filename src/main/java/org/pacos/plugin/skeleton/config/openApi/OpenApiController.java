@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 
 import io.swagger.v3.oas.annotations.Hidden;
+import org.pacos.base.api.PublicApiDocumentation;
 import org.apache.commons.io.IOUtils;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +32,7 @@ public class OpenApiController {
     /**
      * Usage of this entry point is hardcoded on pacos side and will be used to fetch documentation if available
      */
+    @PublicApiDocumentation
     @GetMapping
     public ResponseEntity<String> getOpenApiDocs() throws IOException {
 

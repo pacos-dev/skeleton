@@ -21,7 +21,7 @@ public final class UpdateToDoEvent {
             Notification.show("Updated todo id: " + dto.getId()).open();
         } catch (Exception e) {
             Notification notification = Notification.show(e.getMessage());
-            notification.addThemeVariants(NotificationVariant.LUMO_ERROR);
+            notification.addThemeVariants(NotificationVariant.ERROR);
             notification.open();
         }
     }

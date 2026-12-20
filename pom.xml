@@ -51,28 +51,8 @@
             <optional>true</optional>
             <scope>provided</scope>
         </dependency>
-        <dependency>
-            <groupId>com.tngtech.archunit</groupId>
-            <artifactId>archunit</artifactId>
-            <scope>test</scope>
-        </dependency>
    </dependencies>
     <build>
-        <!-- Define all plugin versions. Plugins are configured in profiles. -->
-        <pluginManagement>
-            <plugins>
-                <!-- Use newer assembly plugin. 2.x has some problems. -->
-                <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-assembly-plugin</artifactId>
-                </plugin>
-                <plugin>
-                    <groupId>com.vaadin</groupId>
-                    <artifactId>vaadin-maven-plugin</artifactId>
-                    <version>${vaadin.version}</version>
-                </plugin>
-            </plugins>
-        </pluginManagement>
         <plugins>
             <!-- copy scripts to META-INF directory -->
             <plugin>
@@ -106,19 +86,7 @@
                 <artifactId>maven-jar-plugin</artifactId>
                 <configuration>
                     <archive>
-                        <index>true</index>
-                        <manifest>
-                            <addClasspath>false</addClasspath>
-                            <addDefaultImplementationEntries>true</addDefaultImplementationEntries>
-                        </manifest>
                         <manifestEntries>
-                            <Vaadin-Package-Version>1</Vaadin-Package-Version>
-
-                            <Implementation-Version>${project.version}</Implementation-Version>
-                            <Implementation-Title>${project.artifactId}</Implementation-Title>
-                            <Implementation-Group>${project.groupId}</Implementation-Group>
-
-                            <Description>${project.description}</Description>
                             <Icon>img/icon/to-do-list.png</Icon>
                             <Name>${project.name}</Name>
                         </manifestEntries>
@@ -128,10 +96,6 @@
 
 
 
-            <plugin>
-                <groupId>org.jacoco</groupId>
-                <artifactId>jacoco-maven-plugin</artifactId>
-            </plugin>
 
             <!--  Plugin for creating fat-jar with all dependencies used by this plugin -->
             <plugin>

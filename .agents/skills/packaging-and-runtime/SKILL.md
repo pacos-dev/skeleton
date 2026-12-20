@@ -13,7 +13,7 @@ The skeleton uses the current PacOS dependency line configured in its POM.
 
 Platform dependencies are generally provided because the host PacOS supplies them.
 
-The package phase produces a shaded plugin JAR with required additional dependencies.
+The parent copies isolated runtime libraries into `META-INF/pacos/lib`; the plugin shade execution packages the installable JAR. Do not copy host-provided APIs into the shaded classpath.
 
 Do not change provided dependencies to compile or runtime scope without checking host runtime implications.
 
@@ -38,6 +38,8 @@ Maven Jetty execution uses the configured local connector on port 8099 and the d
 Do not confuse the development launcher with the installable plugin artifact.
 
 ## Packaging validation
+
+When configuring JaCoCo reports, exclude `META-INF/pacos/lib/**` to avoid analyzing nested libraries.
 
 For packaging changes check Maven coordinates, BOM alignment, dependency scopes, shade configuration, manifest entries, frontend preparation, JAR contents, and runtime behavior.
 

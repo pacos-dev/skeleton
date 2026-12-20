@@ -1,4 +1,4 @@
-package org.pacos.plugin.skeleton.backend.camunda;
+package org.pacos.plugin.skeleton.backend.automation;
 
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
@@ -8,7 +8,7 @@ import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.ValidationException;
 import com.vaadin.flow.data.validator.StringLengthValidator;
 import jakarta.annotation.Nullable;
-import org.pacos.base.camunda.*;
+import org.pacos.base.automation.*;
 import org.pacos.base.session.UserSession;
 import org.pacos.plugin.skeleton.backend.ToDoProxy;
 import org.pacos.plugin.skeleton.backend.todo.dto.ToDoDTO;
@@ -48,10 +48,10 @@ public class NewTodoExecutionBlock implements ExecutableBlock<ToDoRecord> {
             }
 
             /**
-             * @return delegate name used by camunda to fin correct spring bean (NewTodoExecutionBlock in this case)
+             * @return stable block type used by automation scenarios
              */
             @Override
-            public String camundaDelegateName() {
+            public String blockType() {
                 return "newToDoItem";
             }
 
@@ -68,7 +68,7 @@ public class NewTodoExecutionBlock implements ExecutableBlock<ToDoRecord> {
              */
             @Override
             public ResultVariable[] resultVariables() {
-                return new ResultVariable[] { new ResultVariable("id", "Id of added record") };
+                return new ResultVariable[] { new ResultVariable("todo_id", "Id of added record") };
             }
         };
     }
@@ -81,7 +81,7 @@ public class NewTodoExecutionBlock implements ExecutableBlock<ToDoRecord> {
              * @return class for parametrized type
              */
             @Override
-            public Class<ToDoRecord> beanClas() {
+            public Class<ToDoRecord> beanClass() {
                 return ToDoRecord.class;
             }
 
@@ -124,7 +124,7 @@ public class NewTodoExecutionBlock implements ExecutableBlock<ToDoRecord> {
     }
 
     /**
-     * This method is called by camunda.
+     * This method is called by the automation engine.
      *
      * @param processVariableManager is used to read and write variables from the process
      * @param toDoRecord             mapped object configured by the user

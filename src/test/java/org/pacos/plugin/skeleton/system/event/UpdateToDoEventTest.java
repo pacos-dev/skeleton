@@ -71,7 +71,7 @@ class UpdateToDoEventTest {
             UpdateToDoEvent.fireEvent(toDoSystem, dto);
 
             //then
-            Mockito.verify(notify).addThemeVariants(NotificationVariant.LUMO_ERROR);
+            Mockito.verify(notify).addThemeVariants(NotificationVariant.ERROR);
             Mockito.verify(notify).open();
         }
 

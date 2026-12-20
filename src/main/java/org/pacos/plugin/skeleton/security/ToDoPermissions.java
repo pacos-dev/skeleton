@@ -1,6 +1,7 @@
 package org.pacos.plugin.skeleton.security;
 
 import org.pacos.base.security.Permission;
+import org.pacos.base.security.PermissionScope;
 
 /**
  * Example plugin permission definitions.
@@ -11,7 +12,8 @@ import org.pacos.base.security.Permission;
 public enum ToDoPermissions implements Permission {
     TODO_ADD("todo.add", "Add new todo item", "todo", "Show 'Add new todo' button in todo plugin"),
     TODO_REMOVE("todo.remove", "Remove todo item", "todo", "Show 'remove' column in todo plugin"),
-    TODO_UPDATE("todo.update", "Update todo item", "todo", "Show 'update' button in todo plugin");
+    TODO_UPDATE("todo.update", "Update todo item", "todo", "Show 'update' button in todo plugin"),
+    API_ALIVE("skeleton.api.alive", "Read health status", "skeleton API", "Check whether the skeleton plugin is alive");
 
     private final String key;
     private final String label;
@@ -23,6 +25,11 @@ public enum ToDoPermissions implements Permission {
         this.label = label;
         this.category = category;
         this.description = description;
+    }
+
+    @Override
+    public PermissionScope getScope() {
+        return this == API_ALIVE ? PermissionScope.API : PermissionScope.UI;
     }
 
     @Override

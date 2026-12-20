@@ -27,7 +27,7 @@ public final class GridLineEditorDecorator {
 
         TextField nameField = new TextField();
         nameField.setWidthFull();
-        nameField.addThemeVariants(TextFieldVariant.LUMO_SMALL);
+        nameField.addThemeVariants(TextFieldVariant.SMALL);
         binder.forField(nameField)
                 .asRequired()
                 .bind(ToDoDTO::getName, ToDoDTO::setName);

@@ -57,7 +57,9 @@ Add the matching Flyway migration for schema changes.
 
 Implement ExecutableBlock only for real automation work.
 
-Keep BlockMetadata.camundaDelegateName() stable and globally unique.
+Keep BlockMetadata.blockType() stable and globally unique.
 
 Automation discovery is separate from general plugin data-loader discovery.
 
+
+Use `org.pacos.base.automation` and `BlockFormHandler.beanClass()`. Publish result names that exactly match `resultVariables()`.

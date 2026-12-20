@@ -2,7 +2,7 @@
 
 This project is a reference skeleton for building Java extensions that run inside the PacOS system.
 
-The skeleton uses `org.pacos:pacos-plugin-parent` to inherit the supported Java/Spring/Vaadin baseline, PacOS BOM alignment, common `provided` dependencies, test libraries and Maven plugin defaults. Use the parent version published for the PacOS release that will load the plugin. The current development branch targets **Java 21**, **Spring Boot 4.1.1**, **Vaadin 25.3.0**, and the PacOS **3.4.1-SNAPSHOT** BOM line.
+The skeleton uses `org.pacos:pacos-plugin-parent` to inherit the supported Java/Spring/Vaadin baseline, PacOS BOM alignment, common `provided` dependencies, test libraries and Maven plugin defaults. Use the parent version published for the PacOS release that will load the plugin. The current development branch targets **Java 21**, **Spring Boot 4.2.0**, **Vaadin 25.4.0**, and the PacOS **3.8.0** BOM line.
 
 ## Maven dependency management
 
@@ -20,7 +20,7 @@ The parent is published with the matching PacOS release. In a separate plugin re
 The skeleton is both:
 
 - a runnable local PacOS environment for extension development
-- a packaging template for installing the resulting shaded JAR into an existing PacOS instance
+- a packaging template for installing the resulting plugin JAR into an existing PacOS instance
 
 Run the local application from `org.pacos.plugin.skeleton.Skeleton`.
 
@@ -92,6 +92,10 @@ Flyway migrations are stored under:
 
 Use a unique property prefix, persistence-unit name and migration location for a real plugin.
 
+## Automation and API permissions
+
+Automation blocks implement `org.pacos.base.automation.ExecutableBlock`. A stable `BlockMetadata.blockType()` identifies a block, and `BlockFormHandler.beanClass()` identifies its form model. The example block publishes `todo_id`. The `/plugin/skeleton/alive` handler requires the API-scoped `skeleton.api.alive` permission. PacOS permits public access only to the OpenAPI documentation handler.
+
 ## API documentation
 
 The skeleton exposes a sample REST API under the plugin namespace:
@@ -120,13 +124,15 @@ https://vaadin.com/docs/latest/configuration/live-reload/hotswap-agent
 
 ## Package
 
-Create an installable shaded JAR with:
+Create an installable plugin JAR with:
 
 ```bash
 mvn clean package
 ```
 
 The artifact can then be installed through PacOS plugin management or provided by a configured Maven-compatible repository.
+
+The PacOS 3.8.0 parent packages isolated runtime libraries under `META-INF/pacos/lib`. Platform-provided dependencies remain supplied by the host. The UI uses the Aura theme and PacOS compact grid styling.
 
 ## Frontend dependencies
 
