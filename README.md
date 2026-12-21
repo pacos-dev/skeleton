@@ -2,39 +2,35 @@
 
 This project is a reference skeleton for building Java extensions that run inside the PacOS system.
 
-The skeleton uses `org.pacos:pacos-plugin-parent` to inherit the supported Java/Spring/Vaadin baseline, PacOS BOM alignment, common `provided` dependencies, test libraries and Maven plugin defaults. Use the parent version published for the PacOS release that will load the plugin. The current development branch targets **Java 21**, **Spring Boot 4.2.0**, **Vaadin 25.4.0**, and the PacOS **3.8.0** BOM line.
+The skeleton uses `org.pacos:pacos-plugin-parent` to inherit the supported Java/Spring/Vaadin baseline, PacOS BOM alignment, common `provided` dependencies, test libraries and Maven plugin defaults. Use the parent version published for the PacOS release that will load the plugin. The current development branch targets **Java 21**, **Spring Boot 4.2.0**, **Vaadin 25.4.0**, and the PacOS **3.8.0** BOM line with experimental Isolated V2 packaging from the local #180 platform branch (target release 3.9).
 
 ## Maven dependency management
 
-New plugins should start by inheriting the PacOS plugin parent. This avoids duplicating PacOS, Spring and Vaadin versions or listing every dependency supplied by the host runtime.
+The POM inherits `pacos-plugin-parent:3.8.0`. `.mvn/maven.config` enables its `isolated-plugin-package` profile for ordinary `mvn package`, `verify` and `install` commands. The parent runs `pacos-plugin-packaging` and builds one JAR with `META-INF/pacos/plugin-classpath.json` and original private JARs under `META-INF/pacos/lib/`. No Shade or manual library copying is needed in the plugin POM.
 
-The parent is published with the matching PacOS release. In a separate plugin repository, it must be available from the PacOS Maven repository before building:
+Declare additional plugin-owned libraries with normal Maven `compile` or `runtime` scope. The platform supplies and versions its technology stack. Shared contracts use host class identity; isolated platform libraries such as Spring and Flyway retain plugin-local class definitions without being bundled in the plugin. The parent supplies common compile-time dependencies. The packaging catalog excludes platform-owned artifacts, including transitive dependencies. `vaadin-dev` uses provided scope and is excluded by the central development-only packaging catalog. It is not part of the distributable plugin.
 
-- Use the parent version matching the target PacOS runtime.
-- Keep additional plugin-owned libraries in this project's POM; these are packaged with the plugin unless deliberately declared as `provided`.
-- Do not add another PacOS BOM or Vaadin BOM import when the parent already manages them.
-- Keep plugin-specific Maven executions and metadata (such as the plugin icon and resource copying) in the plugin POM.
+Build against the parent matching the target platform. V2 does not require exact shared dependency GAVs in its descriptor; binary compatibility still needs to be verified against the target runtime.
 
-## Developer workflow
+## Run locally
 
-The skeleton is both:
+The skeleton starts a local PacOS application with the example plugin mounted. This is different from installing the packaged plugin into an existing PacOS instance.
 
-- a runnable local PacOS environment for extension development
-- a packaging template for installing the resulting plugin JAR into an existing PacOS instance
-
-Run the local application from `org.pacos.plugin.skeleton.Skeleton`.
-
-When running the local Spring Boot application, PacOS uses its default server port `8086`. After startup, open:
-
-`http://localhost:8086/desktop`
-
-Start the application with Maven and set the PacOS working directory using the Spring Boot JVM arguments:
+Use Java 21 and Maven. For the unreleased V2 branch, install the matching platform artifacts first (see **Package and local install** below).
 
 ```bash
-mvn spring-boot:run -Dspring-boot.run.jvmArguments="-DworkingDir=/opt/pacos"
+mvn spring-boot:run -Dspring-boot.run.jvmArguments="-DworkingDir=$HOME/.pacos-skeleton"
 ```
 
-Replace `/opt/pacos` with the directory you want PacOS to use. The default working directory is `/opt/skeleton`.
+Open [http://localhost:8086/desktop](http://localhost:8086/desktop) and complete the initial setup if required. The working directory must be writable; use a separate directory for development.
+
+In IntelliJ IDEA, reload the Maven project and run `org.pacos.plugin.skeleton.Skeleton` with the desired `-DworkingDir` VM option.
+
+The provided dependency makes `vaadin-dev` available to the local launcher without adding it to the distributable plugin. No additional Maven profile is required.
+
+Use `mvn clean verify` to build and test the distributable plugin.
+
+[Vaadin HotSwap documentation](https://vaadin.com/docs/latest/configuration/live-reload/hotswap-agent)
 
 ## Spring configuration
 
@@ -106,33 +102,54 @@ OpenAPI documentation is generated for the sample API and is bundled into the pl
 
 `/v3/api-docs.json`
 
-PacOS consumes that document when aggregating plugin API documentation.
+PacOS consumes that document when aggregating plugin API documentation. The public endpoint is `/plugin/skeleton/v3/api-docs`; annotate its handler with `@PublicApiDocumentation`. Business endpoints retain their API permission requirements.
 
-## Run
+### Verify the packaged API documentation
 
-For local development, run the `org.pacos.plugin.skeleton.Skeleton` application with:
+`OpenAPIGeneratorTest` generates the specification during the test phase. `SwaggerContractIT` verifies the final plugin JAR after packaging, using the shared `org.pacos.testsupport.api.SwaggerContract` helper from `pacos-test-support`.
 
-```bash
-mvn spring-boot:run -Dspring-boot.run.jvmArguments="-DworkingDir=/opt/pacos"
+Enable the parent Failsafe profile in `.mvn/maven.config` (already configured in this skeleton):
+
+```text
+-Dpacos.swagger.contract=true
 ```
 
-This starts the local Spring Boot environment.
+Run `mvn clean verify` in CI. The contract starts the isolated plugin in a minimal host context and sends an unauthenticated GET through the PacOS request filter. It requires HTTP 200, JSON content, an OpenAPI 3 version and a non-empty `paths` object. The skeleton also verifies that a copy of the JAR without the specification is rejected with HTTP 404. The runtime is stopped after each check.
 
-HotSwap documentation:
+For another API-enabled plugin, add a Failsafe test using the shared helper:
 
-https://vaadin.com/docs/latest/configuration/live-reload/hotswap-agent
+```java
+class SwaggerContractIT {
+    @TempDir
+    Path workingDirectory;
 
-## Package
-
-Create an installable plugin JAR with:
-
-```bash
-mvn clean package
+    @Test
+    void whenCallDocumentationFromPackagedPluginThenReturnOpenApiSpecification() throws Exception {
+        SwaggerContract.verify(Path.of(System.getProperty("pacos.swagger.artifact")), workingDirectory);
+    }
+}
 ```
 
-The artifact can then be installed through PacOS plugin management or provided by a configured Maven-compatible repository.
+Use JUnit Jupiter's `Test` and `TempDir`, `java.nio.file.Path`, and `org.pacos.testsupport.api.SwaggerContract`. This is a packaged-runtime smoke test, not a complete OpenAPI schema validator or browser E2E test. `mvn test` alone does not execute Failsafe.
 
-The PacOS 3.8.0 parent packages isolated runtime libraries under `META-INF/pacos/lib`. Platform-provided dependencies remain supplied by the host. The UI uses the Aura theme and PacOS compact grid styling.
+## Package and local install
+
+First install the matching PacOS platform artifacts, parent POM, BOM and `pacos-plugin-packaging` from the PacOS source branch into the local Maven repository. From the PacOS repository:
+
+```bash
+mvn -pl pacos-plugin-packaging,pacos-plugin-parent,pacos-test-support -am install -DskipTests
+```
+
+Then, from this repository:
+
+```bash
+mvn clean verify
+mvn install
+```
+
+`target/skeleton-3.4-SNAPSHOT.jar` is the single installable artifact. Install it through PacOS plugin management. `mvn install` only installs it in the local Maven repository; it does not deploy to a remote Nexus. A first switch from legacy packaging should use `clean` to remove old build output. Later packages should also work without `clean`.
+
+If validation rejects the JAR, check that the host supplies the required platform artifacts, that every private library is present with the descriptor's SHA-256, and that no shared class or duplicate private class is bundled. A missing private library often means it was left as `provided`; a test library in the bundle usually means its scope is wrong. The host rejects a malformed V2 descriptor without falling back to V1.
 
 ## Frontend dependencies
 
