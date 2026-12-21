@@ -6,7 +6,9 @@ The skeleton uses `org.pacos:pacos-plugin-parent` to inherit the supported Java/
 
 ## Maven dependency management
 
-The POM inherits `pacos-plugin-parent:3.8.0`. `.mvn/maven.config` enables its `isolated-plugin-package` profile for ordinary `mvn package`, `verify` and `install` commands. The parent runs `pacos-plugin-packaging` and builds one JAR with `META-INF/pacos/plugin-classpath.json` and original private JARs under `META-INF/pacos/lib/`. No Shade or manual library copying is needed in the plugin POM.
+The POM inherits `pacos-plugin-parent:3.8.0`. Isolated V2 packaging is automatic for ordinary `mvn package`, `verify` and `install` commands. The parent runs
+`pacos-plugin-packaging` and builds one JAR with `META-INF/pacos/plugin-classpath.json` and original private JARs under `META-INF/pacos/lib/`. No Shade or manual library copying is
+needed in the plugin POM.
 
 Declare additional plugin-owned libraries with normal Maven `compile` or `runtime` scope. The platform supplies and versions its technology stack. Shared contracts use host class identity; isolated platform libraries such as Spring and Flyway retain plugin-local class definitions without being bundled in the plugin. The parent supplies common compile-time dependencies. The packaging catalog excludes platform-owned artifacts, including transitive dependencies. `vaadin-dev` uses provided scope and is excluded by the central development-only packaging catalog. It is not part of the distributable plugin.
 
@@ -108,11 +110,7 @@ PacOS consumes that document when aggregating plugin API documentation. The publ
 
 `OpenAPIGeneratorTest` generates the specification during the test phase. `SwaggerContractIT` verifies the final plugin JAR after packaging, using the shared `org.pacos.testsupport.api.SwaggerContract` helper from `pacos-test-support`.
 
-Enable the parent Failsafe profile in `.mvn/maven.config` (already configured in this skeleton):
-
-```text
--Dpacos.swagger.contract=true
-```
+The parent automatically runs Failsafe integration tests during `mvn verify`.
 
 Run `mvn clean verify` in CI. The contract starts the isolated plugin in a minimal host context and sends an unauthenticated GET through the PacOS request filter. It requires HTTP 200, JSON content, an OpenAPI 3 version and a non-empty `paths` object. The skeleton also verifies that a copy of the JAR without the specification is rejected with HTTP 404. The runtime is stopped after each check.
 
