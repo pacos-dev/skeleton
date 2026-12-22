@@ -2,7 +2,9 @@
 
 This project is a reference skeleton for building Java extensions that run inside the PacOS system.
 
-The skeleton uses `org.pacos:pacos-plugin-parent` to inherit the supported Java/Spring/Vaadin baseline, PacOS BOM alignment, common `provided` dependencies, test libraries and Maven plugin defaults. Use the parent version published for the PacOS release that will load the plugin. The current development branch targets **Java 21**, **Spring Boot 4.2.0**, **Vaadin 25.4.0**, and the PacOS **3.8.0** BOM line with experimental Isolated V2 packaging from the local #180 platform branch (target release 3.9).
+The skeleton uses `org.pacos:pacos-plugin-parent` to inherit the supported Java/Spring/Vaadin baseline, PacOS BOM alignment, common `provided` dependencies, test libraries and
+Maven plugin defaults. Use the parent version published for the PacOS release that will load the plugin. The current development branch targets **Java 21**, **Spring Boot 4.2.0**,
+**Vaadin 25.4.1**, and the PacOS **3.8.0** BOM line with experimental Isolated V2 packaging from the local #180 platform branch (target release 3.9).
 
 ## Maven dependency management
 
