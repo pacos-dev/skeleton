@@ -37,5 +37,5 @@ Skeleton.main runs a local PacOS environment with the skeleton loaded into it.
 
 That is different from installing the produced plugin JAR with isolated libraries under `META-INF/pacos/lib` into an existing PacOS instance.
 
-
-PacOS 3.8.0 uses Spring Boot 4.2.0, Vaadin 25.4.0 and Aura. REST handlers require `@RequiresApiPermission` with a matching API-scoped `Permission`; the documentation handler uses `@PublicApiDocumentation`.
+PacOS 3.8.0 uses Spring Boot 4.2.0, Vaadin 25.4.1 and Aura. REST handlers require `@RequiresApiPermission` with a matching API-scoped `Permission`; the documentation handler uses
+`@PublicApiDocumentation`.

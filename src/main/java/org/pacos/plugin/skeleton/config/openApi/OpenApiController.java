@@ -6,7 +6,6 @@ import java.nio.charset.StandardCharsets;
 
 import io.swagger.v3.oas.annotations.Hidden;
 import org.pacos.base.api.PublicApiDocumentation;
-import org.apache.commons.io.IOUtils;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -41,7 +40,7 @@ public class OpenApiController {
                 return ResponseEntity.notFound().build();
             }
 
-            String openApiJson = IOUtils.toString(inputStream, StandardCharsets.UTF_8);
+            String openApiJson = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
 
             return ResponseEntity.ok()
                     .contentType(MediaType.APPLICATION_JSON)
